@@ -557,3 +557,25 @@ footer .footer-bottom span:first-child {
 .machine-stage.braking .signal-left{left:47.5%!important;top:45.4%!important}
 .machine-stage.braking .signal-right{left:60.2%!important;top:45.2%!important}
 /* PISCABRANCO_END */
+
+
+/* CRO_POLISH_START */
+.brand-delivery { pointer-events: none; z-index: 0; }
+header .brand { position: relative; z-index: 2; }
+#dash, .machine-controls { overflow: visible !important; padding-top: 8px; }
+#camadas .anatomy-sticky { padding-bottom: 36px; }
+#camadas .anatomy-caption { margin-top: 16px; position: relative; z-index: 2; }
+.credit-cnh-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.cnh-pill {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.04);
+  font-size: 13px; color: #f3f3ec;
+}
+.cnh-pill input { accent-color: #d71920; }
+@media (max-width: 768px) {
+  .whatsapp { right: 12px !important; bottom: 12px !important; z-index: 40; }
+  .back-to-top { right: 12px !important; bottom: 64px !important; width: 38px !important; height: 38px !important; opacity: 0.88; }
+  .quiz-actions { padding-bottom: 64px; }
+}
+/* CRO_POLISH_END */
