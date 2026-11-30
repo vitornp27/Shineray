@@ -491,12 +491,17 @@ document.addEventListener('DOMContentLoaded', () => {
     <button type="button" class="credit-modal-close" id="creditModalClose" aria-label="Fechar formulário">×</button>
     <span class="credit-modal-kicker">ATENDIMENTO RÁPIDO · POÇOS DE CALDAS</span>
     <h3 id="creditModalTitle">Receber condição oficial</h3>
-    <p class="credit-modal-context" id="creditModalContext">Informe seu nome para abrir a conversa já com sua solicitação pronta.</p>
+    <p class="credit-modal-context" id="creditModalContext">Informe seu nome e WhatsApp para abrir a conversa já com sua solicitação pronta.</p>
     <form id="creditModalForm" class="credit-modal-form" novalidate>
       <div class="credit-field">
         <label for="creditNome">Seu nome</label>
         <input type="text" id="creditNome" name="nome" placeholder="Como podemos te chamar?" autocomplete="name" required>
         <span class="credit-error" id="creditNomeError">Informe seu nome para continuar.</span>
+      </div>
+      <div class="credit-field">
+        <label for="creditWhatsapp">Seu WhatsApp</label>
+        <input type="tel" id="creditWhatsapp" name="whatsapp" placeholder="(35) 99999-9999" inputmode="numeric" autocomplete="tel" maxlength="15" required>
+        <span class="credit-error" id="creditWhatsError">Digite um WhatsApp válido com DDD.</span>
       </div>
       <div class="credit-field">
         <label>Possui CNH? <small style="opacity:.7;font-weight:400">(opcional)</small></label>
@@ -562,6 +567,9 @@ document.addEventListener('DOMContentLoaded', () => {
       entrada: dados.entrada || '-',
       parcelas: dados.parcelas || '-',
       valorParcela: dados.valorParcela || '-',
+      nome: dados.nome || '-',
+      whatsapp: dados.whatsapp || '-',
+      cnh: dados.cnh || '-',
       pagina: window.location.href
     });
     if (navigator.sendBeacon) {
@@ -578,7 +586,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const titleEl = document.getElementById('creditModalTitle');
     const contextEl = document.getElementById('creditModalContext');
     const nomeInput = document.getElementById('creditNome');
+    const whatsInput = document.getElementById('creditWhatsapp');
     const nomeError = document.getElementById('creditNomeError');
+    const whatsError = document.getElementById('creditWhatsError');
     if (!overlay || !form) return;
 
     let resumoPedido = 'Atendimento via site';
@@ -586,7 +596,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const limparErros = () => {
       nomeInput.classList.remove('is-invalid');
+      whatsInput.classList.remove('is-invalid');
       nomeError.classList.remove('is-visible');
+      whatsError.classList.remove('is-visible');
     };
 
     const abrirModal = (titulo, textoContexto, resumo, meta = {}) => {
@@ -617,7 +629,17 @@ document.addEventListener('DOMContentLoaded', () => {
     closeBtn.addEventListener('click', fecharModal);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) fecharModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) fecharModal(); });
-    nomeInput.addEventListener('input', limparErros);
+    nomeInput.addEventListener('input', () => { nomeInput.classList.remove('is-invalid'); nomeError.classList.remove('is-visible'); });
+    whatsInput.addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
+      else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3');
+      else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+      else if (v.length > 0) v = v.replace(/^(\d*)/, '($1');
+      e.target.value = v;
+      whatsInput.classList.remove('is-invalid');
+      whatsError.classList.remove('is-visible');
+    });
 
     window.addEventListener('click', (e) => {
       const target = e.target.closest('a, button');
@@ -692,15 +714,22 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', (e) => {
       e.preventDefault(); limparErros();
       const nome = nomeInput.value.trim();
+      const whatsapp = whatsInput.value.trim();
       if (nome.length < 2) {
         nomeInput.classList.add('is-invalid');
         nomeError.classList.add('is-visible');
         nomeInput.focus();
         return;
       }
+      if (whatsapp.replace(/\D/g, '').length < 10) {
+        whatsInput.classList.add('is-invalid');
+        whatsError.classList.add('is-visible');
+        whatsInput.focus();
+        return;
+      }
       const cnh = form.querySelector('input[name="cnh"]:checked')?.value || '';
-      window.registrarLeadPlanilha(metaLead);
-      const texto = `Olá! Meu nome é *${nome}*${cnh ? ` (CNH: ${cnh})` : ''}.\n\n${resumoPedido}${window.getTagOrigemWhatsApp()}`;
+      window.registrarLeadPlanilha(Object.assign({}, metaLead, { nome, whatsapp, cnh: cnh || '-' }));
+      const texto = `Olá! Meu nome é *${nome}*\n*WhatsApp:* ${whatsapp}${cnh ? `\n*CNH:* ${cnh}` : ''}\n\n${resumoPedido}${window.getTagOrigemWhatsApp()}`;
       const waUrl = `https://wa.me/${WHATSAPP_LOJA}?text=${encodeURIComponent(texto)}`;
       fecharModal();
       const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
