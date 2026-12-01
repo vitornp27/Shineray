@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pocos.shineraymgbr.com.br/sitemap.xml
